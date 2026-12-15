@@ -1,0 +1,6 @@
+// US Youth Hockey Analytics
+// Christopher Nava
+
+## artifact { title="US Youth Hockey Analytics" tiles=["youth_hockey -> latest_overview", "youth_hockey -> by_year", "youth_hockey -> gender_trends", "youth_hockey -> female_share", "youth_hockey -> by_gender", "youth_hockey -> by_age", "youth_hockey -> age_trends", "youth_hockey -> latest_states", "hockey_states -> participation_map", "hockey_states -> participation_by_state", "hockey_states -> all_state_rankings", "hockey_states -> income_analysis", "hockey_states -> poverty_analysis", "hockey_states -> unemployment_analysis", "hockey_states -> officials_by_state", "hockey_states -> junior_teams_by_state", "hockey_states -> infrastructure", "youth_hockey -> washington_players", "youth_hockey -> washington_female", "hockey_states -> washington_trends"] dashboard_columns=2 }
+
+import "../Malloy/hockey.malloy"

@@ -1,0 +1,25 @@
+# Local settings
+.vscode/
+.env
+.env.*
+*.key
+
+# Python temporary files
+__pycache__/
+*.pyc
+.venv/
+
+# Unfinished ice rink collection
+Data/Ice_Rinks/
+
+# Original PDF reports
+*.pdf
+
+# Temporary downloads
+*.part
+*.etag
+
+# Python test and debugging files
+Script/*_test.py
+Script/*_debug.py
+Script/ice_rinks_download.py

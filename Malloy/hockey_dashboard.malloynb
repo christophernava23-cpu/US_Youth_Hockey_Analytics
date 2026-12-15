@@ -1,0 +1,322 @@
+
+>>>markdown
+
+# US Youth Hockey Analytics
+
+### Participation, Growth and Economic Accessibility
+
+2005–2006 through 2025–2026
+
+**Developed by Christopher Nava**
+
+## Project Overview
+
+This dashboard explores youth hockey participation across the United States using USA Hockey registration reports and U.S. Census data.
+
+### Research Question
+
+What demographic, economic and hockey infrastructure factors are associated with differences in youth hockey participation across the United States?
+
+The purpose of this project is to better understand where hockey is growing, who is participating and what factors may be related to participation.
+
+>>>malloy
+
+import "hockey.malloy"
+
+>>>markdown
+
+# 1. National Overview
+
+## Latest Registration Summary
+
+The following table provides a national overview of youth hockey registrations for the 2025–2026 season.
+
+>>>malloy
+
+run: youth_hockey -> latest_overview
+
+>>>markdown
+
+## Historical Registration Trends
+
+How has youth hockey participation changed over the past 21 seasons?
+
+>>>malloy
+
+run: youth_hockey -> by_year
+
+>>>markdown
+
+### Key Finding
+
+Youth hockey registrations increased from 321,236 in 2005–2006 to 370,633 in 2025–2026, an increase of approximately 15.4%.
+
+# 2. Demographic Analysis
+
+This section examines how youth hockey participation has changed across genders and age divisions.
+
+## Historical Gender Trends
+
+>>>malloy
+
+run: youth_hockey -> gender_trends
+
+>>>markdown
+
+## Female Share of Registrations
+
+This chart shows the percentage of youth hockey registrations represented by female players each season.
+
+>>>malloy
+
+run: youth_hockey -> female_share
+
+>>>markdown
+
+### Key Finding
+
+Female registrations increased by approximately 96.5% over the 21 seasons, compared to 4.3% for male registrations.
+
+The female share of youth hockey registrations increased from approximately 12% to 20.5%.
+
+## Latest Gender Distribution
+
+>>>malloy
+
+run: youth_hockey -> by_gender
+
+>>>markdown
+
+## Latest Age Division Distribution
+
+This chart compares registrations across six youth hockey age divisions during the 2025–2026 season.
+
+>>>malloy
+
+run: youth_hockey -> by_age
+
+>>>markdown
+
+## Historical Age Division Comparison
+
+This chart compares age division registrations across five selected seasons to show how participation has changed over time.
+
+>>>malloy
+
+run: youth_hockey -> age_trends
+
+>>>markdown
+
+# 3. Geographic Analysis
+
+Which states have the most registrations, and which states have the highest participation relative to their youth populations?
+
+## Top 10 States by Total Registrations
+
+>>>malloy
+
+run: youth_hockey -> latest_states
+
+>>>markdown
+
+## Youth Hockey Participation Across the United States
+
+### 2025–2026 Season
+
+This map displays youth hockey registrations per 1,000 youth by state.
+
+Darker blue represents higher participation, while lighter blue represents lower participation.
+
+Using registrations per 1,000 youth allows us to compare states with different population sizes.
+
+>>>malloy
+
+run: hockey_states -> participation_map
+
+>>>markdown
+
+## Top 10 States by Participation Intensity
+
+>>>malloy
+
+run: hockey_states -> participation_by_state
+
+>>>markdown
+
+### Key Finding
+
+Minnesota, North Dakota and several New England states have relatively high youth hockey participation.
+
+Comparing registrations relative to population provides a different perspective than comparing total registrations alone.
+
+## Complete State Participation Rankings
+
+>>>malloy
+
+run: hockey_states -> all_state_rankings
+
+>>>markdown
+
+# 4. Economic Accessibility
+
+This section examines whether economic conditions are associated with differences in youth hockey participation.
+
+Each chart groups states by an economic indicator and compares their average registrations per 1,000 youth during the 2025–2026 season.
+
+## Household Income and Participation
+
+>>>malloy
+
+run: hockey_states -> income_analysis
+
+>>>markdown
+
+States in higher household income groups generally have higher youth hockey participation.
+
+## Youth Poverty and Participation
+
+>>>malloy
+
+run: hockey_states -> poverty_analysis
+
+>>>markdown
+
+States with higher youth poverty rates generally have lower youth hockey participation.
+
+## Unemployment and Participation
+
+>>>malloy
+
+run: hockey_states -> unemployment_analysis
+
+>>>markdown
+
+States with lower unemployment rates generally have higher participation, although this relationship is not consistent across every group.
+
+### Key Finding
+
+Economic conditions appear to be associated with youth hockey participation. However, these results do not prove that economic conditions directly cause differences in participation.
+
+Each state is weighted equally when calculating the economic group averages.
+
+# 5. Hockey Infrastructure
+
+Hockey infrastructure may play an important role in supporting youth participation.
+
+This section examines registered officials, junior hockey teams and high school hockey teams.
+
+## Registered Hockey Officials
+
+>>>malloy
+
+run: hockey_states -> officials_by_state
+
+>>>markdown
+
+## Junior Hockey Teams
+
+>>>malloy
+
+run: hockey_states -> junior_teams_by_state
+
+>>>markdown
+
+## State Hockey Infrastructure Summary
+
+>>>malloy
+
+run: hockey_states -> infrastructure
+
+>>>markdown
+
+These indicators provide an overview of organized hockey activity across states. They do not directly measure ice rink availability or accessibility.
+
+# 6. Washington State Spotlight
+
+This section takes a closer look at how youth hockey participation has changed in Washington State.
+
+## Historical Registration Trends
+
+>>>malloy
+
+run: youth_hockey -> washington_players
+
+>>>markdown
+
+## Female Participation in Washington
+
+>>>malloy
+
+run: youth_hockey -> washington_female
+
+>>>markdown
+
+## Registrations per 1,000 Youth
+
+>>>malloy
+
+run: hockey_states -> washington_trends
+
+>>>markdown
+
+### Key Finding
+
+Washington youth hockey registrations increased from 3,207 in 2005–2006 to 5,871 in 2025–2026.
+
+This represents an increase of approximately 83.1%, compared to national growth of 15.4%.
+
+The female share of Washington registrations also increased from approximately 8.5% to 20.9%.
+
+# 7. Conclusion
+
+Youth hockey participation has grown across the United States over the past 21 seasons.
+
+The analysis identified several important findings:
+
+- Female youth hockey registrations have grown substantially.
+- Participation varies considerably across states.
+- Higher household income and lower youth poverty are associated with higher participation.
+- Hockey infrastructure provides additional context for understanding geographic differences.
+- Washington has experienced stronger registration growth than the national average.
+
+These findings may help hockey organizations, equipment companies and community programs better understand existing hockey markets and identify potential areas for further research.
+
+# 8. Data Sources and Methodology
+
+## Data Sources
+
+- USA Hockey annual registration reports.
+- U.S. Census American Community Survey.
+- Bureau of Labor Statistics Consumer Price Index (CPI-U).
+
+## Data Preparation
+
+Python was used to collect, clean, standardize and combine the datasets.
+
+The final youth hockey dataset contains 12,756 observations covering 21 seasons.
+
+The cleaned datasets were saved as Parquet files and analyzed using Malloy and DuckDB.
+
+Selected USA Hockey registration totals and Census values were independently checked against their original sources.
+
+## Limitations
+
+- Youth hockey analysis includes six comparable age divisions, from 6U through 16U.
+- Hawaii has missing comparable registration data from 2008 through 2015.
+- Standard Census ACS 1-year data is unavailable for 2020.
+- Officials data is unavailable for the 2014–2015 season.
+- Unreconciled high school team counts are excluded from the infrastructure measure.
+- Registrations per 1,000 youth is an approximate measure because hockey and Census age ranges differ.
+- Historical registration totals do not represent unique individuals across seasons.
+- Economic relationships do not establish causation.
+- Economic groups may contain different numbers of states.
+- Team and official counts are indirect infrastructure indicators.
+- Additional source-level verification would improve confidence in the historical data.
+
+# Appendix: Historical Registration Data
+
+The following table provides historical youth hockey registrations by state and season.
+
+>>>malloy
+
+run: hockey_states -> state_trends

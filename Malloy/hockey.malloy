@@ -1,0 +1,536 @@
+// US Youth Hockey Analytics
+// 2005-2006 through 2025-2026
+// Christopher Nava
+
+// Youth hockey data by season, state, gender and age
+
+source: youth_hockey is duckdb.table('https://raw.githubusercontent.com/christophernava23-cpu/US_Youth_Hockey_Analytics/main/Data/Final/hockey_detail_final.parquet') extend {
+
+    // Fields used to group and filter the data
+    dimension:
+        season_year is `Year`
+        hockey_season is `Season`
+        state_name is `State`
+        player_gender is `Gender`
+
+        // Use standard hockey age division names
+        player_age is
+            pick '6U' when Age_Group = '6U'
+            pick '8U' when Age_Group = '7-8'
+            pick '10U' when Age_Group = '9-10'
+            pick '12U' when Age_Group = '11-12'
+            pick '14U' when Age_Group = '13-14'
+            pick '16U' when Age_Group = '15-16'
+            else Age_Group
+
+        age_order is
+            pick 1 when player_age = '6U'
+            pick 2 when player_age = '8U'
+            pick 3 when player_age = '10U'
+            pick 4 when player_age = '12U'
+            pick 5 when player_age = '14U'
+            pick 6 when player_age = '16U'
+            else 7
+
+    // Calculations used in the views
+    measure:
+        total_players is Players.sum()
+
+        male_players is total_players {
+            where: player_gender = 'Male'
+        }
+
+        female_players is total_players {
+            where: player_gender = 'Female'
+        }
+
+        female_pct is female_players / total_players * 100
+
+        male_pct is male_players / total_players * 100
+
+        observations is count()
+
+    // Latest season overview
+    # label='Youth Hockey Registration Summary: 2025-2026'
+    view: latest_overview is {
+        where: season_year = 2025
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+            # label='Male Registrations'
+            male_players
+
+            # label='Female Registrations'
+            female_players
+
+            # label='Female Share (%)'
+            female_pct
+    }
+
+    // National registration trends
+    # line_chart { title='US Youth Hockey Registration Trends, 2005-2026' }
+    view: by_year is {
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: hockey_season asc
+        limit: 21
+    }
+
+    // Top 15 states by historical registrations
+    # bar_chart { title='Top 15 States by Cumulative Youth Hockey Registrations, 2005-2026' }
+    view: by_state is {
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Cumulative Registrations'
+            total_players
+
+        order_by: total_players desc
+        limit: 15
+    }
+
+    // Latest gender distribution
+    # bar_chart { title='Youth Hockey Registrations by Gender, 2025-2026' }
+    view: by_gender is {
+        where: season_year = 2025
+
+        group_by:
+            # label='Gender'
+            player_gender
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: total_players desc
+    }
+
+    // Latest age division distribution
+    # bar_chart { title='Youth Hockey Registrations by Age Division, 2025-2026' }
+    view: by_age is {
+        where: season_year = 2025
+
+        group_by:
+            # label='Age Division'
+            player_age
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: total_players asc
+    }
+
+    // Historical gender trends
+    # line_chart { title='Male and Female Youth Hockey Registration Trends' x=hockey_season y=total_players series=player_gender }
+    view: gender_trends is {
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+            # label='Gender'
+            player_gender
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: hockey_season asc
+        limit: 42
+    }
+
+    // Female participation percentage
+    # line_chart { title='Female Share of Youth Hockey Registrations, 2005-2026' }
+    view: female_share is {
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+        aggregate:
+            # label='Female Share (%)'
+            female_pct
+
+        order_by: hockey_season asc
+        limit: 21
+    }
+
+    // Top 10 states by latest registrations
+    # bar_chart { title='Top 10 States by Youth Hockey Registrations, 2025-2026' }
+    view: latest_states is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: total_players desc
+        limit: 10
+    }
+
+    // Historical age division comparison
+    # bar_chart { title='Youth Hockey Registrations by Age Division: Selected Seasons' }
+    view: age_trends is {
+
+        where: season_year = 2005 or
+               season_year = 2010 or
+               season_year = 2015 or
+               season_year = 2020 or
+               season_year = 2025
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+            # label='Age Division'
+            player_age
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by:
+            hockey_season asc
+            player_age asc
+
+        limit: 30
+    }
+
+    // Washington registration trends
+    # line_chart { title='Washington State Youth Hockey Registration Trends, 2005-2026' }
+    view: washington_players is {
+        where: state_name = 'Washington'
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+        aggregate:
+            # label='Total Registrations'
+            total_players
+
+        order_by: hockey_season asc
+        limit: 21
+    }
+
+    // Washington female participation
+    # line_chart { title='Female Share of Washington Youth Hockey Registrations' }
+    view: washington_female is {
+        where: state_name = 'Washington'
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+        aggregate:
+            # label='Female Share (%)'
+            female_pct
+
+        order_by: hockey_season asc
+        limit: 21
+    }
+
+}
+
+// State hockey and Census data
+
+source: hockey_states is duckdb.table('https://raw.githubusercontent.com/christophernava23-cpu/US_Youth_Hockey_Analytics/main/Data/Final/hockey_state_final.parquet') extend {
+
+    // Fields used to group and filter the data
+    dimension:
+        season_year is `Year`
+
+        hockey_season is concat(
+            season_year::string,
+            '-',
+            (season_year + 1)::string
+        )
+
+        state_name is `State`
+
+        participation_rate is Registrations_Per_1000_Youth
+
+        household_income is Median_Household_Income_2025_Dollars
+
+        youth_poverty is Youth_Poverty_Rate
+
+        poverty_rate is Poverty_Rate
+
+        unemployment is Unemployment_Rate
+
+        pop_density is Population_Density
+
+        no_vehicle_rate is No_Vehicle_Rate
+
+    // Calculations used in the views
+    measure:
+        total_players is Youth_Registrations.sum()
+
+        total_youth_population is Youth_Population.sum()
+
+        // Only use matching Census records for population comparisons
+        matched_players is total_players {
+            where: Census_Match = 'both'
+        }
+
+        matched_population is total_youth_population {
+            where: Census_Match = 'both'
+            where: Youth_Registrations is not null
+        }
+
+        total_officials is Officials.sum()
+
+        total_junior_teams is Junior_Teams_Reconciled.sum()
+
+        total_school_teams is High_School_Teams_Reconciled.sum()
+
+        avg_income is household_income.avg()
+
+        avg_poverty is youth_poverty.avg()
+
+        avg_unemployment is unemployment.avg()
+
+        avg_density is pop_density.avg()
+
+        // Adjust registrations for the size of the youth population
+        registrations_per_1000 is
+            matched_players / matched_population * 1000
+
+    // Top 10 states by participation intensity
+    # bar_chart { title='Top 10 States by Hockey Registrations per 1,000 Youth, 2025-2026' }
+    view: participation_by_state is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Registrations per 1,000 Youth'
+            registrations_per_1000
+
+        order_by: registrations_per_1000 desc
+        limit: 10
+    }
+
+    // Complete state participation rankings
+    # label='State Youth Hockey Participation Rankings, 2025-2026'
+    view: all_state_rankings is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Youth Hockey Registrations'
+            total_players
+
+            # label='Youth Population'
+            total_youth_population
+
+            # label='Registrations per 1,000 Youth'
+            registrations_per_1000
+
+        order_by: registrations_per_1000 desc
+        limit: 51
+    }
+
+    // Compare participation across income groups
+    # bar_chart { title='Youth Hockey Participation by State Income Group' }
+    view: income_analysis is {
+
+        where: season_year = 2025
+        where: household_income is not null
+        where: participation_rate is not null
+
+        group_by:
+            # label='Median Household Income'
+            income_group is
+                pick 'Under $70K' when household_income < 70000
+                pick '$70K-$80K' when household_income < 80000
+                pick '$80K-$90K' when household_income < 90000
+                else '$90K and Above'
+
+        aggregate:
+            # label='Average Registrations per 1,000 Youth'
+            avg_participation is participation_rate.avg()
+
+        order_by: avg_participation asc
+    }
+
+    // Compare participation across youth poverty groups
+    # bar_chart { title='Youth Hockey Participation by State Youth Poverty Rate, 2025-2026' }
+    view: poverty_analysis is {
+
+        where: season_year = 2025
+        where: youth_poverty is not null
+        where: participation_rate is not null
+
+        group_by:
+            # label='Youth Poverty Rate'
+            poverty_group is
+                pick 'Under 10%' when youth_poverty < 10
+                pick '10% to <15%' when youth_poverty < 15
+                pick '15% to <20%' when youth_poverty < 20
+                else '20% and Above'
+
+        aggregate:
+            # label='Average Registrations per 1,000 Youth'
+            avg_participation is participation_rate.avg()
+
+        order_by: avg_participation desc
+    }
+
+    // Unemployment and hockey participation
+    # bar_chart { title='Youth Hockey Participation by State Unemployment Rate, 2025-2026' }
+    view: unemployment_analysis is {
+
+        where: season_year = 2025
+        where: unemployment is not null
+        where: participation_rate is not null
+
+        group_by:
+            # label='Unemployment Rate (%)'
+            unemployment_group is
+                pick '0% to <3%' when unemployment < 3
+                pick '3% to <4%' when unemployment < 4
+                pick '4% to <5%' when unemployment < 5
+                else '5% and Above'
+
+        aggregate:
+            # label='Average Registrations per 1,000 Youth'
+            avg_participation is participation_rate.avg()
+
+        order_by: unemployment_group asc
+    }
+
+    // Hockey infrastructure comparison
+    # label='State Hockey Infrastructure Summary, 2025-2026'
+    view: infrastructure is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Youth Registrations'
+            total_players
+
+            # label='Registered Officials'
+            total_officials
+
+            # label='Junior Teams'
+            total_junior_teams
+
+            # label='High School Teams'
+            total_school_teams
+
+        order_by: total_players desc
+        limit: 51
+    }
+
+    // Top 10 states by officials
+    # bar_chart { title='Top 10 States by Registered Hockey Officials, 2025-2026' }
+    view: officials_by_state is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Registered Officials'
+            total_officials
+
+        order_by: total_officials desc
+        limit: 10
+    }
+
+    // Top 10 states by junior teams
+    # bar_chart { title='Top 10 States by Junior Hockey Teams, 2025-2026' }
+    view: junior_teams_by_state is {
+        where: season_year = 2025
+
+        group_by:
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Junior Hockey Teams'
+            total_junior_teams
+
+        order_by: total_junior_teams desc
+        limit: 10
+    }
+
+    // Washington participation intensity
+    # line_chart { title='Washington Hockey Registrations per 1,000 Youth' }
+    view: washington_trends is {
+        where: state_name = 'Washington'
+        where: Census_Match = 'both'
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+        aggregate:
+            # label='Registrations per 1,000 Youth'
+            registrations_per_1000
+
+        order_by: hockey_season asc
+        limit: 21
+    }
+
+    // Historical state registration trends
+    # label='Historical Youth Hockey Registrations by State'
+    view: state_trends is {
+
+        group_by:
+            # label='Hockey Season'
+            hockey_season
+
+            # label='State'
+            state_name
+
+        aggregate:
+            # label='Youth Registrations'
+            total_players
+
+        order_by: hockey_season desc, state_name asc
+        limit: 1071
+    }
+
+    // Map registrations per 1,000 youth by state
+    # shape_map
+    view: participation_map is {
+        where: season_year = 2025
+        where: Census_Match = 'both'
+
+        group_by: state_name
+
+        aggregate:
+            `Per 1,000 Youth` is registrations_per_1000
+
+        limit: 51
+    }
+
+}
