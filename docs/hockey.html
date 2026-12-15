@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Youth Hockey Analytics · US Youth Hockey Analytics</title>
+<link rel="stylesheet" href="./assets/site.css">
+
+</head>
+<body>
+<nav class="dash-nav"><a class="brand" href="./" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.2 12 3.5l9 6.7"/><path d="M5.2 8.9V20h13.6V8.9"/><path d="M9.6 20v-6.2h4.8V20"/></svg></a><div class="dash-pick" data-open="0"><button type="button" aria-haspopup="menu" aria-expanded="false" title="All datasets and dashboards"><span class="lbl">US Youth Hockey Analytics</span><svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="panel" role="menu"><div class="list"><div class="grp" data-open="1"><div class="kids"><a class="leaf on" href="./hockey.html" data-find="  hockey us youth hockey analytics">US Youth Hockey Analytics</a></div></div></div></div></div></nav>
+<script>
+(function(){
+  var p=document.querySelector('.dash-pick'); if(!p) return;
+  var btn=p.querySelector(':scope>button'), inp=p.querySelector('.filter input');
+  var grps=[].slice.call(p.querySelectorAll('.grp'));
+  var none=p.querySelector('.empty');
+  // How the page rendered: which branch holds the dashboard you are on. A
+  // cleared search restores this rather than whatever the search expanded.
+  var init=grps.map(function(g){return g.dataset.open==='1';});
+  function setOpen(g,on){
+    g.dataset.open=on?'1':'0';
+    var b=g.querySelector('.branch'); if(b) b.setAttribute('aria-expanded',on?'true':'false');
+  }
+  function openState(on){
+    p.dataset.open=on?'1':'0';
+    btn.setAttribute('aria-expanded',on?'true':'false');
+    if(!on&&inp){inp.value='';apply('');}
+    if(on&&inp){inp.focus();}
+  }
+  function apply(q){
+    q=q.trim().toLowerCase();
+    var hits=0;
+    grps.forEach(function(g,i){
+      var ds=g.dataset.ds||'', dsHit=!!q&&ds.indexOf(q)>=0;
+      var any=false;
+      [].slice.call(g.querySelectorAll('.leaf')).forEach(function(a){
+        var hit=!q||dsHit||(a.dataset.find||'').indexOf(q)>=0;
+        a.style.display=hit?'':'none'; if(hit){any=true;hits++;}
+      });
+      g.style.display=any?'':'none';
+      // While searching, everything that survived is open; with the box empty,
+      // back to how the page rendered.
+      setOpen(g,q?any:init[i]);
+    });
+    if(none) none.hidden=!q||hits>0;
+  }
+  btn.addEventListener('click',function(e){e.stopPropagation();openState(p.dataset.open!=='1');});
+  grps.forEach(function(g){
+    var b=g.querySelector('.branch'); if(!b) return;
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      setOpen(g,g.dataset.open!=='1');
+    });
+  });
+  if(inp){inp.addEventListener('input',function(){apply(inp.value);});
+          inp.addEventListener('click',function(e){e.stopPropagation();});}
+  // Chrome inside the panel is not a dismissal — padding and the filter row's
+  // margin used to bubble to the document handler and close the menu.
+  var panel=p.querySelector('.panel');
+  if(panel) panel.addEventListener('click',function(e){e.stopPropagation();});
+  document.addEventListener('click',function(){ if(p.dataset.open==='1') openState(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') openState(false); });
+})();
+</script>
+<div id="root"></div>
+<script>
+window.__DASHBOARD__ = {"name":"hockey","query":"","title":"US Youth Hockey Analytics","entryFile":"dashboards\\hockey.malloy","tiles":["youth_hockey -\u003e latest_overview","youth_hockey -\u003e by_year","youth_hockey -\u003e gender_trends","youth_hockey -\u003e female_share","youth_hockey -\u003e by_gender","youth_hockey -\u003e by_age","youth_hockey -\u003e age_trends","youth_hockey -\u003e latest_states","hockey_states -\u003e participation_map","hockey_states -\u003e participation_by_state","hockey_states -\u003e all_state_rankings","hockey_states -\u003e income_analysis","hockey_states -\u003e poverty_analysis","hockey_states -\u003e unemployment_analysis","hockey_states -\u003e officials_by_state","hockey_states -\u003e junior_teams_by_state","hockey_states -\u003e infrastructure","youth_hockey -\u003e washington_players","youth_hockey -\u003e washington_female","hockey_states -\u003e washington_trends"],"tileSpecs":[{"run":"youth_hockey -\u003e latest_overview","name":"latest_overview","givens":[]},{"run":"youth_hockey -\u003e by_year","name":"by_year","givens":[]},{"run":"youth_hockey -\u003e gender_trends","name":"gender_trends","givens":[]},{"run":"youth_hockey -\u003e female_share","name":"female_share","givens":[]},{"run":"youth_hockey -\u003e by_gender","name":"by_gender","givens":[]},{"run":"youth_hockey -\u003e by_age","name":"by_age","givens":[]},{"run":"youth_hockey -\u003e age_trends","name":"age_trends","givens":[]},{"run":"youth_hockey -\u003e latest_states","name":"latest_states","givens":[]},{"run":"hockey_states -\u003e participation_map","name":"participation_map","givens":[]},{"run":"hockey_states -\u003e participation_by_state","name":"participation_by_state","givens":[]},{"run":"hockey_states -\u003e all_state_rankings","name":"all_state_rankings","givens":[]},{"run":"hockey_states -\u003e income_analysis","name":"income_analysis","givens":[]},{"run":"hockey_states -\u003e poverty_analysis","name":"poverty_analysis","givens":[]},{"run":"hockey_states -\u003e unemployment_analysis","name":"unemployment_analysis","givens":[]},{"run":"hockey_states -\u003e officials_by_state","name":"officials_by_state","givens":[]},{"run":"hockey_states -\u003e junior_teams_by_state","name":"junior_teams_by_state","givens":[]},{"run":"hockey_states -\u003e infrastructure","name":"infrastructure","givens":[]},{"run":"youth_hockey -\u003e washington_players","name":"washington_players","givens":[]},{"run":"youth_hockey -\u003e washington_female","name":"washington_female","givens":[]},{"run":"hockey_states -\u003e washington_trends","name":"washington_trends","givens":[]}],"dashboard_columns":2};
+// Given SPECS (label/type/default/suggest) are introspected from the model's
+// given: declarations at BUILD time — the runtime reads them from here to draw
+// controls and seed initial values. Without them there are no controls and
+// every given starts empty.
+window.__GIVENS__ = [];
+// __INITIAL_GIVENS__ is NOT set here on purpose: the entry bundle sets it from
+// location.search using shared/givens-url, the same encoder the dev server uses.
+// An inline copy is what drifted last time (it stripped the dollar-sign prefix
+// the runtime keys off, so every shareable link fell back to defaults).
+</script>
+<script src="./assets/model-files.js"></script>
+<script type="module" src="./assets/hockey.js"></script>
+</body>
+</html>
